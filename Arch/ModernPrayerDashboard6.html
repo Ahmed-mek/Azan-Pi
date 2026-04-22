@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konya Namaz Vakitleri</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #111a2e;
+      --panel: rgba(32, 46, 70, 0.8);
+      --card: rgba(54, 74, 104, 0.62);
+      --stroke: rgba(255, 255, 255, 0.18);
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.5);
+      --passed: #ef4444; 
+      --work: #f59e0b;
+      --text: #f8fafc;
+      --muted: #b8c2d6;
+      --shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    body, html {
+      width: 100%; height: 100%; margin: 0;
+      background: var(--bg);
+      background-image: 
+        radial-gradient(circle at 100% 0%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 0% 100%, rgba(30, 58, 138, 0.15) 0%, transparent 40%);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%; max-width: 800px; height: 100vh; margin: 0 auto;
+      display: flex; flex-direction: column;
+      padding: 16px; gap: 12px;
+      justify-content: center;
+    }
+
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+    .clock-section { display: flex; flex-direction: column; }
+    .live-clock {
+      font-size: 36px; font-weight: 800; line-height: 1;
+      color: var(--text); font-variant-numeric: tabular-nums;
+    }
+    .live-clock span {
+      font-size: 16px; font-weight: 400; color: var(--muted); margin-left: 4px;
+    }
+    .dates { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    .badge-next {
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2);
+      padding: 8px 16px; border-radius: 12px; text-align: center; min-width: 140px;
+    }
+    .badge-next span { font-size: 10px; text-transform: uppercase; color: var(--muted); display: block; }
+    .badge-next b { font-size: 16px; color: var(--accent); }
+
+    .hero-card {
+      background: var(--panel); backdrop-filter: blur(10px);
+      border: 1px solid var(--stroke); border-radius: 24px;
+      padding: 20px; display: flex; justify-content: space-between; align-items: center;
+      position: relative; overflow: hidden; height: 140px;
+    }
+
+    .hero-info .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .hero-info .status-line { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .hero-weather { display: flex; flex-direction: column; gap: 4px; }
+    .w-main-row { display: flex; align-items: center; gap: 12px; }
+    .w-main-temp { font-size: 42px; font-weight: 800; color: var(--text); line-height: 1; }
+    .w-main-icon { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+    .w-main-icon svg { width: 44px; height: 44px; }
+    .w-main-desc { font-size: 15px; font-weight: 600; color: var(--accent); text-transform: capitalize; }
+    .w-details-row { display: flex; gap: 14px; margin-top: 6px; }
+    .w-detail-item { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+    .w-detail-item b { color: var(--text); font-weight: 600; }
+    .hero-countdown {
+      font-size: 82px; font-weight: 800; line-height: 0.9;
+      letter-spacing: -2px; font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 30px var(--accent-glow);
+    }
+    .hero-countdown.passed { color: var(--passed); text-shadow: 0 0 30px rgba(239, 68, 68, 0.4); }
+
+    .prayers-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .p-card {
+      background: var(--card); border: 1px solid var(--stroke);
+      border-radius: 16px; padding: 12px 8px; text-align: center;
+      transition: all 0.3s ease; display: flex; flex-direction: column; gap: 4px;
+    }
+    .p-card .p-name { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .p-card .p-time { font-size: 19px; font-weight: 700; color: var(--text); }
+    .p-card.active { background: rgba(59, 130, 246, 0.1); border-color: var(--accent); transform: translateY(-2px); }
+    .p-card.active .p-name { color: var(--accent); }
+
+    .timeline-container {
+      background: var(--panel); border: 1px solid var(--stroke);
+      border-radius: 20px; padding: 16px; display: flex; flex-direction: column; justify-content: center;
+      position: relative; min-height: 100px;
+    }
+    .track { position: relative; height: 6px; background: rgba(255,255,255,0.05); border-radius: 10px; margin: 35px 0; }
+    .progress-bar {
+      position: absolute; top: 0; left: 0; height: 100%;
+      background: var(--accent); border-radius: 10px; transition: width 1s linear;
+    }
+    .marker { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; z-index: 5; }
+    .marker-dot { width: 6px; height: 6px; background: #475569; border-radius: 50%; }
+    
+    .marker.current .marker-dot { width: 12px; height: 12px; background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 10px var(--accent); }
+    
+    .marker-label { position: absolute; white-space: nowrap; text-align: center; font-size: 10px; }
+    
+    /* Prayer markers (Below the line) */
+    .marker.prayer .marker-label { top: 12px; }
+    .marker.prayer .m-name { color: var(--muted); }
+    
+    /* Work markers (Above the line) */
+    .marker.work .marker-label { bottom: 12px; }
+    .marker.work .marker-dot { background: var(--work); border-radius: 1px; width: 3px; height: 10px; }
+    .marker.work .m-name { color: var(--work); font-weight: 600; }
+    .marker.work .m-time { color: var(--work); opacity: 0.9; }
+
+    .m-time { font-weight: 600; display: block; }
+    .ampm { font-size: 0.65em; opacity: 0.7; margin-left: 2px; font-weight: 400; text-transform: uppercase; }
+
+    @media (max-width: 600px) {
+      .app { height: auto; overflow-y: auto; padding: 10px; }
+      .hero-countdown { font-size: 48px; }
+      .hero-card { flex-direction: column; height: auto; gap: 15px; }
+      .prayers-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <div class="header">
+      <div class="clock-section">
+        <div class="live-clock" id="clock">00:00 <span>ÖÖ</span></div>
+        <div class="dates" id="full-date">Yükleniyor...</div>
+      </div>
+      <div class="badge-next">
+        <span id="badge-label">SIRADAKİ EZAN</span>
+        <b id="next-prayer-name">--</b>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-info">
+        <div class="label" aria-hidden="true"></div>
+        <div class="hero-weather">
+          <div class="w-main-row">
+            <div class="w-main-icon" id="w-icon"></div>
+            <div class="w-main-temp" id="w-temp">--°C</div>
+          </div>
+          <div class="w-main-desc" id="w-desc">Yükleniyor...</div>
+          <div class="w-details-row">
+            <div class="w-detail-item">Nem: <b id="w-humidity">--%</b></div>
+            <div class="w-detail-item">Rüzgar: <b id="w-wind">-- km/sa</b></div>
+            <div class="w-detail-item">Hissedilen: <b id="w-feels">--°C</b></div>
+          </div>
+        </div>
+        <div class="status-line" id="timer-label"></div>
+      </div>
+      <div class="hero-countdown" id="countdown">00:00:00</div>
+    </div>
+
+    <div class="prayers-grid" id="prayers-grid"></div>
+
+    <div class="timeline-container">
+      <div class="track">
+        <div class="progress-bar" id="progress-bar" style="width: 0%;"></div>
+        <div id="markers-wrapper"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      city: "Konya",
+      country: "Turkey",
+      method: 13,
+      weather: {
+        lat: 37.8715,
+        lon: 32.4846,
+        label: "Konya"
+      },
+      work: { start: "08:00", end: "17:00" },
+      names: {
+        Fajr: "İmsak",
+        Sunrise: "Güneş",
+        Dhuhr: "Öğle",
+        Asr: "İkindi",
+        Maghrib: "Akşam",
+        Isha: "Yatsı"
+      }
+    };
+
+    let prayerData = [];
+    let staticData = { hijri: "", greg: "", day: "" };
+    let weatherTimer = null;
+
+    async function fetchData() {
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${CONFIG.city}&country=${CONFIG.country}&method=${CONFIG.method}`);
+        const json = await res.json();
+        const t = json.data.timings;
+        const d = json.data.date;
+
+        staticData.hijri = `${d.hijri.day} ${d.hijri.month.en} ${d.hijri.year}`;
+        staticData.greg = d.readable;
+        
+        const now = new Date();
+        staticData.day = now.toLocaleDateString('tr-TR', { weekday: 'long' });
+
+        prayerData = [
+          { id: "Fajr", name: CONFIG.names.Fajr, time: t.Fajr },
+          { id: "Sunrise", name: CONFIG.names.Sunrise, time: t.Sunrise },
+          { id: "Dhuhr", name: CONFIG.names.Dhuhr, time: t.Dhuhr },
+          { id: "Asr", name: CONFIG.names.Asr, time: t.Asr },
+          { id: "Maghrib", name: CONFIG.names.Maghrib, time: t.Maghrib },
+          { id: "Isha", name: CONFIG.names.Isha, time: t.Isha }
+        ];
+
+        renderUI();
+        fetchWeather();
+        if (!weatherTimer) weatherTimer = setInterval(fetchWeather, 10 * 60 * 1000);
+        tick();
+        setInterval(tick, 1000);
+      } catch (e) { document.getElementById('full-date').textContent = "Bağlantı Hatası"; }
+    }
+
+    function weatherCodeToText(code) {
+      const map = {
+        0: "Açık", 1: "Az bulutlu", 2: "Parçalı bulutlu", 3: "Çok bulutlu",
+        45: "Sisli", 48: "Kırağı", 51: "Hafif çisenti", 53: "Çisenti",
+        55: "Yoğun çisenti", 61: "Hafif yağmur", 63: "Yağmur", 65: "Kuvvetli yağmur",
+        71: "Hafif kar", 73: "Kar", 75: "Yoğun kar", 80: "Hafif sağanak",
+        81: "Sağanak", 95: "Gök gürültülü"
+      };
+      return map[code] || "Bilinmiyor";
+    }
+
+    const ICONS = {
+      sun: `<svg viewBox="0 0 64 64" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="12" fill="#fbbf24" stroke="#fbbf24"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6"/></svg>`,
+      cloud: `<svg viewBox="0 0 64 64" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 48h26a12 12 0 0 0 0-24h-2A16 16 0 0 0 16 28a10 10 0 0 0 4 20z" fill="#94a3b8" stroke="#94a3b8"/></svg>`,
+      cloud_sun: `<svg viewBox="0 0 64 64" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="22" r="8" fill="#fbbf24" stroke="#fbbf24"/><path d="M24 6v6M24 32v6M8 22h6M34 22h6M13 11l4 4M31 29l4 4M35 11l-4 4M13 29l4-4" /><path d="M20 48h26a12 12 0 0 0 0-24h-2A16 16 0 0 0 16 28a10 10 0 0 0 4 20z" fill="#94a3b8" stroke="#94a3b8"/></svg>`,
+      rain: `<svg viewBox="0 0 64 64" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 40h26a12 12 0 0 0 0-24h-2A16 16 0 0 0 16 20a10 10 0 0 0 4 20z" fill="#94a3b8" stroke="#94a3b8"/><path d="M24 46l-4 8M36 46l-4 8M48 46l-4 8" stroke="#60a5fa"/></svg>`,
+      snow: `<svg viewBox="0 0 64 64" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 40h26a12 12 0 0 0 0-24h-2A16 16 0 0 0 16 20a10 10 0 0 0 4 20z" fill="#94a3b8" stroke="#94a3b8"/><path d="M24 48l-2 4M24 52l2-4M32 48l-2 4M32 52l2-4" stroke="#e2e8f0"/></svg>`
+    };
+
+    function weatherCodeToIconSvg(code) {
+      if (code === 0) return ICONS.sun;
+      if (code <= 3) return ICONS.cloud_sun;
+      if (code >= 51 && code <= 67) return ICONS.rain;
+      if (code >= 71 && code <= 77) return ICONS.snow;
+      return ICONS.cloud;
+    }
+
+    async function fetchWeather() {
+      const tempEl = document.getElementById('w-temp');
+      const descEl = document.getElementById('w-desc');
+      const iconEl = document.getElementById('w-icon');
+      const feelsEl = document.getElementById('w-feels');
+      const humidityEl = document.getElementById('w-humidity');
+      const windEl = document.getElementById('w-wind');
+      try {
+        const { lat, lon } = CONFIG.weather;
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto`);
+        const json = await res.json();
+        const cur = json.current || {};
+        tempEl.textContent = `${Math.round(cur.temperature_2m)}°C`;
+        descEl.textContent = weatherCodeToText(cur.weather_code);
+        iconEl.innerHTML = weatherCodeToIconSvg(cur.weather_code);
+        feelsEl.textContent = `${Math.round(cur.apparent_temperature)}°C`;
+        humidityEl.textContent = `${Math.round(cur.relative_humidity_2m)}%`;
+        windEl.textContent = `${Math.round(cur.wind_speed_10m)} km/sa`;
+      } catch (e) {
+        tempEl.textContent = "--°C";
+        descEl.textContent = "Hata";
+      }
+    }
+
+    function renderUI() {
+      document.getElementById('full-date').textContent = `${staticData.day}, ${staticData.greg} • ${staticData.hijri}`;
+      document.getElementById('prayers-grid').innerHTML = prayerData.map(p => `
+        <div class="p-card" id="pc-${p.id}">
+          <span class="p-name">${p.name}</span>
+          <span class="p-time">${format12(p.time)}</span>
+        </div>
+      `).join('');
+      
+      const wrapper = document.getElementById('markers-wrapper');
+      const pts = [
+        ...prayerData.map(p => ({ ...p, type: 'prayer' })),
+        { id: 'ws', name: 'Mesai', time: CONFIG.work.start, type: 'work' },
+        { id: 'we', name: 'Bitiş', time: CONFIG.work.end, type: 'work' }
+      ].sort((a,b) => a.time.localeCompare(b.time));
+
+      wrapper.innerHTML = pts.map(m => {
+        const pos = getPos(m.time);
+        return `
+          <div class="marker ${m.type}" style="left:${pos}%">
+            <div class="marker-dot"></div>
+            <div class="marker-label">
+              <span class="m-name">${m.name}</span>
+              <span class="m-time">${format12(m.time)}</span>
+            </div>
+          </div>`;
+      }).join('') + `<div class="marker current" id="now-marker" style="left:0%"><div class="marker-dot"></div></div>`;
+    }
+
+    function getPos(t) {
+      if (prayerData.length < 6) return 0;
+      const s = toMins(prayerData[0].time), e = toMins(prayerData[5].time), c = toMins(t);
+      return Math.max(0, Math.min(100, ((c - s) / (e - s)) * 100));
+    }
+    function toMins(s) { const [h, m] = s.split(':').map(Number); return h * 60 + m; }
+    function pad(n) { return n.toString().padStart(2, '0'); }
+    function format12(t) {
+      let [h, m] = t.split(':').map(Number);
+      const p = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m.toString().padStart(2, '0')} <span class="ampm">${p}</span>`;
+    }
+
+    function tick() {
+      const now = new Date();
+      const timeStrFull = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      const [timeStr, period] = timeStrFull.split(' ');
+      document.getElementById('clock').innerHTML = `${timeStr} <span>${period}</span>`;
+
+      const curStr = pad(now.getHours()) + ":" + pad(now.getMinutes());
+      
+      let last = [...prayerData].reverse().find(p => p.time <= curStr);
+      if (!last) last = { ...prayerData[5], prevDay: true };
+
+      const [lh, lm] = last.time.split(':').map(Number);
+      const lastDate = new Date(now);
+      lastDate.setHours(lh, lm, 0, 0);
+      if (last.prevDay) lastDate.setDate(lastDate.getDate() - 1);
+      
+      const msSince = now - lastDate;
+      const minsSince = msSince / 60000;
+
+      let displayTarget, isPassedMode = false;
+      if (minsSince >= 0 && minsSince <= 15) {
+        isPassedMode = true;
+        displayTarget = last;
+      } else {
+        displayTarget = prayerData.find(p => p.time > curStr) || { ...prayerData[0], nextDay: true };
+      }
+
+      const badgeLabel = document.getElementById('badge-label');
+      const countdownEl = document.getElementById('countdown');
+
+      if (isPassedMode) {
+        badgeLabel.textContent = "ŞU ANKİ VAKİT";
+        countdownEl.classList.add('passed');
+        const diff = msSince;
+        const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+        countdownEl.textContent = `+${pad(h)}:${pad(m)}:${pad(s)}`;
+      } else {
+        badgeLabel.textContent = "SIRADAKİ EZAN";
+        countdownEl.classList.remove('passed');
+        const [th, tm] = displayTarget.time.split(':').map(Number);
+        const targetDate = new Date(now);
+        targetDate.setHours(th, tm, 0, 0);
+        if (displayTarget.nextDay) targetDate.setDate(targetDate.getDate() + 1);
+        const diff = targetDate - now;
+        const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+        countdownEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+      }
+
+      document.getElementById('next-prayer-name').textContent = displayTarget.name;
+      document.querySelectorAll('.p-card').forEach(c => c.classList.remove('active'));
+      const activeId = isPassedMode ? last.id : (prayerData.find(p => p.time > curStr)?.id || "Fajr");
+      document.getElementById(`pc-${activeId}`)?.classList.add('active');
+
+      const progress = getPos(curStr);
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+      document.getElementById('now-marker').style.left = `${progress}%`;
+    }
+
+    fetchData();
+  </script>
+</body>
+</html>
