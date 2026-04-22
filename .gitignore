@@ -1,5 +1,2 @@
 # Ignore API configuration file to prevent secret leakage
 config.js
-
-venv/
-attendance.txt
