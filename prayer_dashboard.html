@@ -404,8 +404,8 @@
     function initWorkWindow() {
       const now = new Date();
       CONFIG.work.startMs = now.getTime();
-      // TEST MODE: 60 ثانية للدوام بالكامل (سرعة مضاعفة 540 مرة)
-      CONFIG.work.endMs = now.getTime() + 60 * 1000;
+      // PRODUCTION MODE: 9 ساعات
+      CONFIG.work.endMs = now.getTime() + 9 * 60 * 60 * 1000;
       const end = new Date(CONFIG.work.endMs);
       CONFIG.work.start = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
       CONFIG.work.end = `${pad(end.getHours())}:${pad(end.getMinutes())}`;
@@ -718,9 +718,8 @@
       document.getElementById('now-marker').style.left = `${progress}%`;
 
       // --- THEMATIC UI PROGRESS LOGIC ---
-      // TEST MODE: 60 SECONDS
-      const totalShift = 60 * 1000;
-      // const totalShift = 9 * 60 * 60 * 1000; 
+      // PRODUCTION MODE: 9 HOURS SHIFT
+      const totalShift = 9 * 60 * 60 * 1000;
       
       const elapsedShift = now.getTime() - CONFIG.work.startMs;
       const p = elapsedShift / totalShift;
